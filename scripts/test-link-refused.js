@@ -55,10 +55,6 @@ async function main() {
   check('an error-state refusal also asks for a new link', copy.downloadActions(asError)[0].kind === 'newLink' && copy.needsNewLink(asError));
   check('an error-state refusal reads as the refused text', copy.downloadStatus(asError).lead === REFUSED, copy.downloadStatus(asError).lead);
 
-  console.log('assistant');
-  const runner = read('utils/assistant/toolRunner.ts');
-  check('plain error text', runner.includes("case 'LINK_REFUSED': return '" + REFUSED + "'"));
-  check('explain_error gives a fix', /LINK_REFUSED' \? \['Open the page again/.test(runner));
 
   console.log('auto-retry');
   const w = read(KT + 'AutoRetryWorker.kt').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');

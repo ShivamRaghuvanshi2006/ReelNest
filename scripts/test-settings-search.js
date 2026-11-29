@@ -157,15 +157,6 @@ async function main() {
     searchSettings("xq zzzz").length === 0,
   );
   check(
-    "short words: 'ai' alone finds Assistant",
-    searchSettings("ai").some((e) => e.id === "assistant-enable"),
-  );
-  check(
-    "short words: 'ai chat' finds Assistant first",
-    top("ai chat")[0] === "assistant-enable",
-    top("ai chat").join(","),
-  );
-  check(
     "short words: 'wi fi' joined form finds Wi-Fi only first",
     top("wi fi")[0] === "network-wifi-only",
     top("wi fi").join(","),

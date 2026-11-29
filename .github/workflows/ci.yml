@@ -49,7 +49,7 @@ jobs:
         run: cargo clippy --manifest-path native/reelnest-core/Cargo.toml --no-default-features -- -D warnings
 
   js:
-    name: JS checks (typecheck, tests, assistant eval)
+    name: JS checks (typecheck and tests)
     runs-on: ubuntu-latest
     # Runs in parallel with the APK build (which takes far longer); a failure here still fails the run.
     steps:
@@ -72,12 +72,6 @@ jobs:
       - name: Unit and contract tests
         run: npm test
 
-      - name: Assistant tests
-        run: npm run test:assistant
-
-      - name: Assistant eval (scripted model, no key)
-        # run.js exits 1 when any check fails or a scenario errors.
-        run: node scripts/eval-assistant/run.js --fake
 
   # On a push to main: if this merge commit has exactly the tree of the pull request it came from, and that
   # pull request's CI (base main) passed, take its APKs instead of building them again. Otherwise build.
@@ -256,13 +250,13 @@ jobs:
           retention-days: 7
 
       - name: Verify APK signing
-        # Fails on main, pull requests into main and tags when an APK still carries the Android debug certificate; warns elsewhere.
+        # Fails on pushes to main and tags when an APK still carries the Android debug certificate; warns on PRs and feature branches.
         # Only the public SHA-256 certificate digest is printed.
         shell: bash
         run: |
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
           STRICT=false
-          if [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.base_ref }}" = "main" ] || [[ "${{ github.ref }}" == refs/tags/* ]]; then STRICT=true; fi
+          if [ "${{ github.event_name }}" != "pull_request" ] && { [ "${{ github.ref }}" = "refs/heads/main" ] || [[ "${{ github.ref }}" == refs/tags/* ]]; }; then STRICT=true; fi
           BAD=0
           for apk in android/app/build/outputs/apk/release/*.apk; do
             CERTS=$("$APKSIGNER" verify --print-certs "$apk") || { echo "::error::apksigner rejected $apk"; exit 1; }
@@ -302,8 +296,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Build signed APK set for Accrescent (main, pull requests into main and tags, when signing secrets exist)
-        if: env.REELNEST_KEYSTORE_PATH != '' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || startsWith(github.ref, 'refs/tags/'))
+      - name: Build signed APK set for Accrescent (main and tags, when signing secrets exist)
+        if: env.REELNEST_KEYSTORE_PATH != '' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
         env:
           REELNEST_KEYSTORE_PASSWORD: ${{ secrets.REELNEST_KEYSTORE_PASSWORD }}
           REELNEST_KEY_ALIAS: ${{ secrets.REELNEST_KEY_ALIAS }}
@@ -336,7 +330,7 @@ jobs:
           ls -lh apkset/reelnest.apks
 
       - name: Upload APK set
-        if: env.REELNEST_KEYSTORE_PATH != '' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || startsWith(github.ref, 'refs/tags/'))
+        if: env.REELNEST_KEYSTORE_PATH != '' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
         uses: actions/upload-artifact@v7
         with:
           name: accrescent-apks

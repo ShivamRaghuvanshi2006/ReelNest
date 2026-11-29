@@ -39,8 +39,9 @@ const PUBLISHED = '2026-11-12';
 
 const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).expo;
 const VERSION = app.version; // "<major>.<minor>"
+const RELEASE_TAG = VERSION === '1.0' ? 'v1.0.0' : `v${VERSION}`;
 /** Direct link to one of the current version's APKs. The fallback for every Download button when download.js can't run. */
-const apkUrl = (kind) => `${REPO}/releases/download/v${VERSION}/ReelNest-v${VERSION}-${kind}.apk`;
+const apkUrl = (kind) => `${REPO}/releases/download/${RELEASE_TAG}/ReelNest-${RELEASE_TAG}-${kind}.apk`;
 const BAKED_APK = apkUrl('universal');
 const APK_FILES = [
   { kind: 'arm64-v8a', label: 'Most phones from the last six years' },

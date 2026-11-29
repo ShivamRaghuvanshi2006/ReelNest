@@ -135,7 +135,7 @@ export default function TransfersScreen() {
 
   const [sort, setSort] = useState<TransferSort>(loadTransferSort);
   const [filter, setFilter] = useState<TransferFilter>('all');
-  // An optional `filter` route param (from assistant links) is applied once, then cleared.
+  // An optional `filter` route param is applied once, then cleared.
   const { filter: filterParam } = useLocalSearchParams<{ filter?: string }>();
   useEffect(() => {
     if (typeof filterParam !== 'string' || !filterParam) return;

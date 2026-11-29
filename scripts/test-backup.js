@@ -50,7 +50,6 @@ async function main() {
       recents: ['private query'], clearances: [{ host: 'x' }],
     },
     'reelnest.feeds.list.v1': [{ id: 'f1', name: 'Feed', url: 'https://feed.example/rss?passkey=SECRET2&x=1' }],
-    'reelnest.assistant.prefs.v1': { presetId: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'm', keyRef: 'assistant.openrouter', tokensUsed: { input: 5, output: 6 }, enabled: true, apiKey: 'sk-LEAK' },
     'reelnest.schedule.v1': { enabled: true, rules: [] },
     'reelnest.tabs.prefs.v1': { order: ['index'], hidden: [] },
     'reelnest.browser.bookmarks.v1': [{ id: 'bm-1', url: 'https://a.example/x', title: 'A', host: 'a.example', addedAt: 5 }, { id: 'bm-2', url: 'https://b.example/', title: 'B', host: 'b.example', addedAt: 6 }],
@@ -100,11 +99,10 @@ async function main() {
     return hits;
   };
   check('no field named like a key or token anywhere', keyLike(JSON.parse(text)).length === 0, keyLike(JSON.parse(text)).join(', '));
-  for (const leak of ['SECRET1', 'SECRET2', 'sk-LEAK', 'hunter2', 'bob', 'assistant.openrouter', 'private query']) {
+  for (const leak of ['SECRET1', 'SECRET2', 'sk-LEAK', 'hunter2', 'bob', 'private query']) {
     check(`file never contains "${leak}"`, !text.includes(leak));
   }
   check('torznab URL keeps its non-secret query', text.includes('t.example/api?t=search'));
-  check('assistant prefs keep provider choice', b.prefs['reelnest.assistant.prefs.v1'].model === 'm' && b.prefs['reelnest.assistant.prefs.v1'].enabled === true);
   check('device-bound settings are out of the file', b.settings.downloadFolder === null && b.settings.storage.customSafUri === undefined);
   check('scrubUrl drops credentials and secret params', F.scrubUrl('https://u:p@h.example/x?token=1&a=2') === 'https://h.example/x?a=2');
 
@@ -137,7 +135,7 @@ async function main() {
 
   // ---- Preview ------------------------------------------------------------------------------
   const p = F.previewCounts(b);
-  check('preview counts', p.torrents === 3 && p.downloads === 1 && p.hasSettings && p.searchSources === 2 && p.feeds === 1 && p.hasSchedule && p.hasAssistant);
+  check('preview counts', p.torrents === 3 && p.downloads === 1 && p.hasSettings && p.searchSources === 2 && p.feeds === 1 && p.hasSchedule);
   check('preview sentence', F.previewSentence(p) === 'This backup has 3 torrents, 1 download, your settings, 2 search sources, 1 feed and 2 bookmarks.', F.previewSentence(p));
   check('preview sentence for the spec example', F.previewSentence({ torrents: 12, downloads: 3, hasSettings: true, searchSources: 28, feeds: 0 }) === 'This backup has 12 torrents, 3 downloads, your settings and 28 search sources.');
   check('empty backup says so', F.previewSentence({ torrents: 0, downloads: 0, hasSettings: false, searchSources: 0, feeds: 0 }) === 'This backup is empty.');

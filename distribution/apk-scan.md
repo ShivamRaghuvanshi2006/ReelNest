@@ -45,19 +45,14 @@ Everything below happens on the phone. There is no ReelNest server, no account a
 - Browser: talks to the sites the user opens, and to the block-list URL in Settings
   (default `https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts`).
 - Torrents: the Rust engine talks to peers, trackers and the DHT.
-- Assistant (optional, off until the user adds a key): sends the chat to the provider the user picks, with the user's
-  own key. Provider hosts found in `utils/assistant*`: `openrouter.ai` (default), `api.openai.com`,
-  `api.anthropic.com`, `generativelanguage.googleapis.com` (Google), `api.groq.com`, and a user-entered
-  OpenAI-compatible or Ollama address. Keys are stored in secure storage and left out of backups.
 
 ### Cleartext traffic
 
 `plugins/withCleartextLan.js` sets a network security config with `cleartextTrafficPermitted="true"` for every host
-(system trust anchors only). The reason in the file: the assistant's Ollama option is reached at
-`http://192.168.x.x:11434`, and Android's config cannot match IP ranges. App code then allows plain http only for
-private hosts (`utils/prefs/assistant.ts`). The Rust engine uses its own sockets and ignores the Android policy.
-Store reviewers can flag a blanket allow. Possible fix: keep cleartext off in the base config and add a
-`<domain-config>` only where Android can match, or ship Ollama support behind https only.
+(system trust anchors only). LAN downloads can use private HTTP hosts, and Android's network security config cannot
+match private IP ranges exactly. The Rust engine uses its own sockets and ignores the Android policy.
+Store reviewers can flag a blanket allow. The future fix is to keep cleartext off in the base config and add
+`<domain-config>` entries for explicitly approved LAN hosts.
 
 ## Store policy fit
 
@@ -65,9 +60,8 @@ Store reviewers can flag a blanket allow. Possible fix: keep cleartext off in th
   with LLMs, and ReelNest is both. See https://izzyondroid.org/docs/general/AppInclusionPolicy (section "AI policy").
   The 30 MB per-APK limit is met only by the split APKs, not the universal one.
 - **F-Droid main repo:** it builds from source, so it needs the Expo and Rust build to work on its servers (the
-  project builds the Rust `.so` in CI and gitignores binaries, so a recipe would need a Rust and NDK build step). The
-  assistant would need the `NonFreeNet` anti-feature, and the search sources may count as `NonFreeNet` too. Not
-  assessed further here.
+  project builds the Rust `.so` in CI and gitignores binaries, so a recipe would need a Rust and NDK build step).
+  The search sources may count as `NonFreeNet` too. Not assessed further here.
 - **Obtainium:** needs only the GitHub release with APKs attached. Works today with the link in the README.
 - **Accrescent:** uses the `.apks` set already attached to each release. Reads the same fastlane metadata.
 

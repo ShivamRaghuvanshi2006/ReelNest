@@ -16,8 +16,6 @@ import { importBookmarks } from '../browser/bookmarks';
 import { normalizeBrowserPrefs, updateBrowserPrefs } from '../prefs/browser';
 import { updateSchedule, syncScheduleToNative } from '../prefs/schedule';
 import { updateFeedAutomation, syncFeedAutomationToNative } from '../prefs/feedAutomation';
-import { assistantPrefs } from '../prefs/assistantApp';
-import { normalizeAssistantPrefs } from '../prefs/assistant';
 import { loadFeeds, refreshFeedsNewCountFromStorage, saveFeeds } from '../feeds';
 import { setTabPrefs } from '../../components/tabs/tabPrefsStore';
 import { getStatsStore } from '../stats';
@@ -141,21 +139,6 @@ export function applyPref(key: PrefKey, value: unknown): void {
       // Merged, not replaced: what is on this phone stays, and the same page is never saved twice.
       importBookmarks(value);
       return;
-    case PREF_KEYS.assistant: {
-      const n = normalizeAssistantPrefs(value);
-      // The key never travels in a backup: keep this phone's key only while the provider is the same.
-      assistantPrefs.update((cur) => ({
-        presetId: n.presetId,
-        baseUrl: n.baseUrl,
-        model: n.model,
-        modelName: n.modelName,
-        enabled: n.enabled,
-        warningAcceptedAt: n.warningAcceptedAt,
-        capabilitiesSeenAt: n.capabilitiesSeenAt,
-        keyRef: cur.presetId === n.presetId ? cur.keyRef : null,
-      }));
-      return;
-    }
   }
 }
 

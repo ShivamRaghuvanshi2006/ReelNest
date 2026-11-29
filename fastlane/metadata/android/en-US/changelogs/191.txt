@@ -3,5 +3,4 @@
 - Backup and restore in Settings. API keys are never included.
 - Play a video while it downloads.
 - Downloads pause before the phone runs out of space.
-- Assistant chats are saved across restarts.
 - Error screens with Reload instead of closing.

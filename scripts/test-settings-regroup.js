@@ -8,7 +8,7 @@ const path = require('path');
 const { pathToFileURL } = require('node:url');
 const load = (p) => import(pathToFileURL(p).href);
 const root = path.join(__dirname, '..');
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 const exists = (p) => fs.existsSync(path.join(root, p));
 let failed = 0;
 const check = (name, ok, extra) => {
@@ -42,7 +42,7 @@ async function main() {
     check(`${g} renders ${listName}`, jsx[groups.indexOf(g)].includes(`${listName}.map`));
     check(`${g} rows are ${expected.join(', ')}`, JSON.stringify(rows) === JSON.stringify(expected), rows.join(', '));
   };
-  orderOf('General', 'generalRows', ['Appearance', 'Assistant', 'Notifications', 'Backup and restore']);
+  orderOf('General', 'generalRows', ['Appearance', 'Notifications', 'Backup and restore']);
   orderOf('Finding things', 'findRows', ['Search sources', 'Auto-download', 'Subtitles']);
   orderOf('Network and power', 'networkRows', ['Network', 'Power', 'Browser']);
   orderOf('App', 'appRows', ['About', 'Updates']);
@@ -87,9 +87,6 @@ async function main() {
     check(`layout no longer registers settings/${f}`, !layout.includes(`name="settings/${f}"`));
   }
 
-  // Assistant knows the page.
-  check('assistant can open the Downloads page', /downloads/.test(read('utils/assistant/tools.ts')) && /downloads: '\/settings\/downloads'/.test(read('utils/assistant/chatView.ts')) && /downloads: 'Adding and finishing'/.test(read('utils/assistant/toolRunner.ts')));
-  check('assistant names Speed and sharing', /speed: 'Speed and sharing'/.test(read('utils/assistant/toolRunner.ts')));
 
   // Search index.
   const { SETTINGS_INDEX } = await load(path.join(root, 'utils/settingsIndex.ts'));

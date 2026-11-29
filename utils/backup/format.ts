@@ -19,15 +19,14 @@ export const PREF_KEYS = {
   browser: 'reelnest.browser.prefs.v1',
   // Bookmarks are the user's own choices, so they travel. Browsing history is never in a backup.
   bookmarks: 'reelnest.browser.bookmarks.v1',
-  assistant: 'reelnest.assistant.prefs.v1',
 } as const;
 export type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];
 export const PREF_KEY_LIST: readonly PrefKey[] = Object.values(PREF_KEYS);
 
-export type BackupPart = 'settings' | 'search' | 'feeds' | 'schedule' | 'assistant' | 'torrents' | 'downloads';
+export type BackupPart = 'settings' | 'search' | 'feeds' | 'schedule' | 'torrents' | 'downloads';
 /** A part restore understands. `stats` is optional and not in BACKUP_PARTS: the Backup screen adds its own tick. */
 export type RestorePart = BackupPart | 'stats';
-export const BACKUP_PARTS: readonly BackupPart[] = ['settings', 'search', 'feeds', 'schedule', 'assistant', 'torrents', 'downloads'];
+export const BACKUP_PARTS: readonly BackupPart[] = ['settings', 'search', 'feeds', 'schedule', 'torrents', 'downloads'];
 
 /** Which prefs belong to which part. `settings` also covers tab prefs, browser prefs and bookmarks. */
 export const PART_PREFS: Record<Exclude<BackupPart, 'torrents' | 'downloads'>, readonly PrefKey[]> = {
@@ -35,7 +34,6 @@ export const PART_PREFS: Record<Exclude<BackupPart, 'torrents' | 'downloads'>, r
   search: [PREF_KEYS.search],
   feeds: [PREF_KEYS.feeds, PREF_KEYS.feedAutomation],
   schedule: [PREF_KEYS.schedule],
-  assistant: [PREF_KEYS.assistant],
 };
 
 export interface BackupTorrent {
@@ -201,7 +199,6 @@ export interface BackupPreview {
   searchSources: number;
   feeds: number;
   hasSchedule: boolean;
-  hasAssistant: boolean;
   bookmarks?: number;
   created: number;
 }
@@ -228,7 +225,6 @@ export function previewCounts(b: Backup): BackupPreview {
     searchSources: sources,
     feeds: Array.isArray(feeds) ? feeds.length : 0,
     hasSchedule: b.prefs[PREF_KEYS.schedule] !== undefined,
-    hasAssistant: b.prefs[PREF_KEYS.assistant] !== undefined,
     bookmarks: Array.isArray(marks) ? marks.length : 0,
     created: b.created,
   };

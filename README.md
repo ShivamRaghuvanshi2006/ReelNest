@@ -24,7 +24,6 @@
 - [Disclaimer](#disclaimer)
 - [FAQ](#faq)
 - [License](#license)
-- [Star History](#star-history)
 
 ## Intro
 
@@ -103,11 +102,6 @@ You can also run `apksigner verify --print-certs` on an APK (apksigner comes wit
 ### RSS feeds with auto-download
 - Follow a show or add any RSS feed, and new episodes download by your rules.
 
-### Assistant (optional)
-- Ask in plain words, like "why is this stuck?" or "what's eating my storage?".
-- It shows what it wants to do and waits for you to confirm.
-- Runs on your own [OpenRouter](https://openrouter.ai) key. Turn it off and the tab disappears.
-
 ### You stay in control
 - Wi-Fi only, VPN only or charging only, and a pause when the battery runs low.
 - Transfers says why a download is held, with a button to change that setting.
@@ -149,6 +143,24 @@ CI also runs the Rust unit tests and checks every engine build for librqbit symb
 
 Subtitle sources are ported from the [Bazarr+](https://github.com/LavX/bazarr-provider-catalog) provider catalog (MIT). Icons are [Pixelarticons](https://github.com/halfmage/pixelarticons) by Gerrit Halfmann (MIT). The browser's built-in block list comes from the [StevenBlack/hosts](https://github.com/StevenBlack/hosts) base list (MIT); rebuild it with `node scripts/build-blocklist.js`.
 
+## Architecture
+
+ReelNest has three implementation layers:
+
+1. **React Native and Expo:** screens, navigation, settings, download management, browser UI and state.
+2. **Kotlin Expo module:** Android lifecycle, notifications, foreground service, storage, permissions and JNI bridge.
+3. **Rust core:** librqbit session management, scheduling, torrent state and native engine exports.
+
+The TypeScript bridge is the contract between the app and native engine. Native values are returned as structured JSON; release builds do not substitute mock transfer data if native startup fails.
+
+Native contracts, state-machine rules and screen behavior are defined by the source and contract tests in `scripts/`. CI enforces the reality contracts before an APK can ship.
+
+## Roadmap
+
+Development continues by tightening native reliability, transfer state, search and browser behavior, and Android platform integration. Before a release, the contract suite, TypeScript checks, Rust tests and ABI-specific APK build must pass.
+
+ReelNest does not claim support for DRM-protected media. It also does not guarantee that every third-party torrent source or subtitle provider will remain available.
+
 ## Contributing
 
 Bug reports, fixes and ideas are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. For a new screen, follow [DESIGN.md](DESIGN.md). To report a bug, use **About → Report a bug** in the app, or the [bug report form](https://github.com/ShivamRaghuvanshi2006/ReelNest/issues/new?template=bug.yml). Security problems go through [private reporting](https://github.com/ShivamRaghuvanshi2006/ReelNest/security/advisories/new) (see [SECURITY.md](SECURITY.md)). Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
@@ -157,7 +169,7 @@ Much of ReelNest's code is written by AI agents from specs. Every change is revi
 
 ## Disclaimer
 
-ReelNest **does not host, store or distribute any content**. Search sends your query to public indexes run by third parties, and the browser talks only to the sites you open and the block-list addresses in Settings. The assistant sends your messages to OpenRouter only when you use it.
+ReelNest **does not host, store or distribute any content**. Search sends your query to public indexes run by third parties, and the browser talks only to the sites you open and the block-list addresses in Settings.
 
 What you download, and following the law where you live, is up to you.
 
@@ -200,13 +212,3 @@ Android 7.0 and later.
 ReelNest is free software under the [GNU General Public License v3.0](LICENSE). You can use, study, change and share it. If you distribute a changed version, its source must stay available under the same licence.
 
 It includes a modified copy of [librqbit](https://github.com/ikatson/rqbit) by Igor Katson, under the [Apache License 2.0](native/reelnest-core/vendor/librqbit/LICENSE). The changes are listed in [`REELNEST_PATCH.md`](native/reelnest-core/vendor/librqbit/REELNEST_PATCH.md).
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=ShivamRaghuvanshi2006%2FReelNest&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=ShivamRaghuvanshi2006/ReelNest&type=date&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=ShivamRaghuvanshi2006/ReelNest&type=date&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=ShivamRaghuvanshi2006/ReelNest&type=date&legend=bottom-right" />
- </picture>
-</a>

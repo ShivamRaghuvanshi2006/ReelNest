@@ -286,14 +286,12 @@ export const motion = {
   loop: {
     /** One pass of an indeterminate bar's sweep. */
     sweep: 1400,
-    /** One fade of a skeleton or assistant shimmer (it runs there and back). */
+    /** One fade of a skeleton (it runs there and back). */
     shimmer: 900,
     /** One leg of the "more below" hint bob. */
     bob: 450,
     /** The stagger between loading dots. */
     dotStep: 160,
-    /** One step of the Assistant's "working" squares. */
-    step: 320,
   },
   /** Ease-out cubic as a CSS-style bezier; the same curve as Easing.out(Easing.cubic). */
   easeOutBezier: [0.33, 1, 0.68, 1] as const,

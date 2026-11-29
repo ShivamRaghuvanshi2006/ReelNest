@@ -12,7 +12,6 @@ import { PixelIconName } from '../../components/PixelIcon';
 import { useSearchPrefs } from '../../utils/prefs/search';
 import { scheduleSummary, useSchedule } from '../../utils/prefs/schedule';
 import { feedAutomationSummary, useFeedAutomation } from '../../utils/prefs/feedAutomation';
-import { useAssistantPrefs } from '../../utils/prefs/assistantApp';
 import { useBrowserPrefs } from '../../utils/prefs/browser';
 import { Card, formatLimit, friendlyPath } from '../../components/settings/SettingsParts';
 import { spacing } from '../../constants/theme';
@@ -153,7 +152,6 @@ export default function SettingsIndex() {
   const [searchPrefs] = useSearchPrefs();
   const [schedule] = useSchedule();
   const [feedAuto] = useFeedAutomation();
-  const assistant = useAssistantPrefs();
   const watches = useWatches();
   const [browserPrefs] = useBrowserPrefs();
   const [updatePrefs] = useUpdatePrefs();
@@ -193,7 +191,6 @@ export default function SettingsIndex() {
 
   const generalRows: RowSpec[] = [
     { icon: 'interface', title: 'Appearance', value: interfaceValue, route: 'interface' },
-    { icon: 'assistant', title: 'Assistant', value: assistant.enabled ? 'Experimental · On' : 'Experimental · Off', route: 'assistant' },
     { icon: 'bell', title: 'Notifications', value: alerts, route: 'notifications' },
     { icon: 'upload', title: 'Backup and restore', value: 'Settings and torrents', route: 'backup' },
   ];

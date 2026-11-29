@@ -11,7 +11,7 @@ import { motion } from '../../constants/theme.ts';
  * opacity. translateY is in grid units (the component converts to px, 1 unit = 20/24 px).
  */
 
-export type TabGlyphName = 'tab-transfers' | 'tab-search' | 'tab-feeds' | 'tab-settings' | 'tab-assistant' | 'tab-browse';
+export type TabGlyphName = 'tab-transfers' | 'tab-search' | 'tab-feeds' | 'tab-settings' | 'tab-browse';
 
 export interface GlyphTrack {
   prop: 'translateY' | 'rotate' | 'opacity';
@@ -87,24 +87,6 @@ export const TAB_GLYPHS: Record<TabGlyphName, TabGlyphDef> = {
     ],
     // Ease-out to a quarter turn, then snap back. The gear looks the same every 90 degrees.
     wrapTrack: { prop: 'rotate', inputRange: [0, 0.97, 0.9701, 1], outputRange: [0, 90, 0, 0], ease: true },
-  },
-  'tab-assistant': {
-    move: 'blink',
-    parts: [
-      {
-        id: 'head',
-        d: 'M4 6h16v2H4zM4 20h16v2H4zM2 8h2v12H2zM20 8h2v12h-2zM11 4h2v4h-2zM13 2h4v2h-4zM0 12h2v2H0zM22 12h2v2h-2zM10 16h4v2h-4zM8 14h2v2H8zM14 14h2v2h-2z',
-      },
-      {
-        id: 'eyes',
-        d: 'M8 10h2v2H8zM14 10h4v2h-4z',
-        track: {
-          prop: 'opacity',
-          inputRange: [0, 0.4, 0.4001, 0.7, 0.7001, 1],
-          outputRange: [1, 1, 0, 0, 1, 1],
-        },
-      },
-    ],
   },
   // The Browser tab draws the 'network' globe: rim first, then the equator, then the meridians.
   'tab-browse': {

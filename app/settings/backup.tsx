@@ -32,8 +32,6 @@ function availableParts(b: Backup): BackupPart[] {
         return p.feeds > 0 || b.prefs['reelnest.feeds.automation.v1'] !== undefined;
       case 'schedule':
         return p.hasSchedule;
-      case 'assistant':
-        return p.hasAssistant;
       case 'torrents':
         return p.torrents > 0;
       case 'downloads':

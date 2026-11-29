@@ -1,5 +1,5 @@
 /**
- * Low-storage banner on Transfers. Same rule as adding a torrent and the assistant (utils/admission.ts):
+ * Low-storage banner on Transfers. Same rule as adding a torrent (utils/admission.ts):
  * the budget is free space minus what unfinished downloads still need minus the 200 MB reserve.
  * Pure: no React, no react-native.
  */

@@ -1,7 +1,7 @@
 # ReelNest crypto-mining block list
 # Source: https://raw.githubusercontent.com/hoshsadiq/adblock-nocoin-list/master/hosts.txt
 # License: MIT (hoshsadiq/adblock-nocoin-list, https://github.com/hoshsadiq/adblock-nocoin-list/blob/master/LICENSE)
-# Date: 2026-11-18
+# Date: 2026-11-29
 # Domains: 312
 # One domain per line. A request to a listed domain or any subdomain of it is blocked.
 # Rebuild with: node scripts/build-miners.js

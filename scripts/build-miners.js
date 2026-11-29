@@ -22,7 +22,7 @@ function validHost(h) {
 
 function parse(text) {
   const out = new Set();
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of text.replace(/\r/g, '').split('\n')) {
     const m = /^(?:0\.0\.0\.0|127\.0\.0\.1)\s+(\S+)/.exec(raw.replace(/#.*/, '').trim());
     if (m && validHost(m[1].toLowerCase())) out.add(m[1].toLowerCase());
   }

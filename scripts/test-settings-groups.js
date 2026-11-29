@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 let failed = 0;
 const check = (name, ok) => {
   if (ok) console.log(`ok   ${name}`);
@@ -30,7 +30,7 @@ const listOf = (name) => {
   return m ? m[1] : '';
 };
 const expected = {
-  General: ['generalRows', ['Appearance', 'Assistant', 'Notifications', 'Backup and restore']],
+  General: ['generalRows', ['Appearance', 'Notifications', 'Backup and restore']],
   'Finding things': ['findRows', ['Search sources', 'Auto-download']],
   Transfers: [null, ['Adding and finishing', 'Speed and sharing', 'Storage', 'Scheduling']],
   'Network and power': ['networkRows', ['Network', 'Power', 'Browser']],
@@ -81,8 +81,6 @@ for (const f of ['bandwidth', 'queue']) {
 const layout = read('app/_layout.tsx');
 for (const r of ['speed', 'notifications', 'interface', 'downloads']) check(`layout registers settings/${r}`, layout.includes(`name="settings/${r}"`));
 
-// Assistant knows the new sections.
-check('assistant open_screen lists speed and notifications', /'speed'/.test(read('utils/assistant/tools.ts')) && /notifications: '\/settings\/notifications'/.test(read('utils/assistant/chatView.ts')) && /speed: '\/settings\/speed'/.test(read('utils/assistant/chatView.ts')));
 
 // No leftover copy.
 const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));

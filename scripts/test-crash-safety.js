@@ -61,7 +61,7 @@ const check = (name, ok) => {
   log.clearCrashLog();
 
   // source checks
-  for (const f of ['_layout', 'assistant', 'browse', 'feeds', 'index', 'search', 'settings']) {
+  for (const f of ['_layout', 'browse', 'feeds', 'index', 'search', 'settings']) {
     check(`tabs/${f} exports ErrorBoundary`, /export \{ ErrorBoundary \} from '\.\.\/\.\.\/components\/ErrorScreen'/.test(read(`app/(tabs)/${f}.tsx`)));
   }
   const rootLayout = read('app/_layout.tsx');

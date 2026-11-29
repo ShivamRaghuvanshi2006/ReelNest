@@ -43,7 +43,7 @@ t('a version with no thanks file has no Thanks section', thanks('0.0').length ==
 t('thanks files are not bundled as app notes', !fs.readdirSync(path.join(root, 'release-notes')).filter((f) => /^\d+\.\d+\.md$/.test(f)).some((f) => f.includes('thanks')));
 
 const wf = fs.readFileSync(path.join(root, '.github/workflows/release-apk.yml'), 'utf8');
-t('release workflow checks notes before building', /release-notes\.js build "\$\{\{ github\.ref_name \}\}" > \/dev\/null/.test(wf));
+t('release workflow checks notes before building', /release-notes\.js build "\$\{\{ (?:inputs\.tag_name \|\| github\.ref_name|github\.ref_name) \}\}" > \/dev\/null/.test(wf));
 t('release body comes from the notes file', wf.includes('body_path: release-body.md') && !/^\s+body: \|/m.test(wf));
 t('publish job checks out the notes', /sparse-checkout: \|[\s\S]*release-notes[\s\S]*scripts\/release-notes\.js/.test(wf));
 t('release writes SHA256SUMS for every published file', /name: Write SHA256SUMS[\s\S]*cd build-artifacts[\s\S]*sha256sum ReelNest-\*\.apk[\s\S]*> SHA256SUMS/.test(wf));

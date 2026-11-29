@@ -2,8 +2,7 @@
 // No React, no storage, no native calls, so scripts/test-watch.js can run it in Node.
 
 import { formatBytes } from '../../constants/format.ts';
-import { parseQuery, scoreResults } from '../assistant/scoring.ts';
-import { parseRelease } from '../assistant/releaseName.ts';
+import { parseName, parseRelease } from '../subtitles/parseName.ts';
 import type { Category, MergedResult } from '../search/types.ts';
 
 export const MAX_WATCHES = 20;
@@ -174,7 +173,8 @@ export function resultKeys(r: Pick<MergedResult, 'infoHash' | 'name'>): string[]
 }
 
 function resolutionOf(name: string): number | undefined {
-  return parseRelease(name).resolution;
+  const resolution = parseRelease(name).resolution;
+  return resolution ? Number(resolution.replace('p', '')) : undefined;
 }
 
 function passesFilters(w: Watch, r: MergedResult): boolean {
@@ -203,23 +203,17 @@ export interface Evaluation {
 }
 
 /**
- * Decides what is new for one watch. Title matching reuses the assistant's scoring (scoring.ts), so "prime time"
+ * Decides what is new for one watch. Title matching is exact by normalized title, so "prime time"
  * matches "Primetime", a sequel or a cinema recording does not, then the watch's own filters apply.
  */
 export function evaluateWatch(w: Watch, results: readonly MergedResult[], now: number): Evaluation {
-  const parsed = parseQuery(w.query);
-  const scored = scoreResults(results, {
-    profile: 'phone',
-    freeBytes: Number.MAX_SAFE_INTEGER / 4,
-    pendingNeed: 0,
-    stagingFactor: 1,
-    warnUnsafe: false,
-    providers: new Map(),
-    query: { ...parsed, raw: w.query },
-    category: w.category,
-    now,
+  const queryName = normName(w.query);
+  const matches = results.filter((r) => {
+    const title = parseName(r.name).title ?? '';
+    const exactTitle = normName(title) === queryName;
+    const recording = /(?:^|[^a-z0-9])(?:cam|ts|tc|scr|screener|hdcam|telesync|telecine)(?![a-z0-9])/i.test(r.name);
+    return exactTitle && !recording && passesFilters(w, r);
   });
-  const matches = scored.ranked.map((r) => r.result).filter((r) => passesFilters(w, r));
   const first = w.lastCheckedAt === 0 && w.seen.length === 0;
   const known = new Set(w.seen);
   const fresh = first ? [] : matches.filter((r) => !resultKeys(r).some((k) => known.has(k)));
@@ -259,9 +253,10 @@ export function networkAllows(w: Watch, net: NetworkState): boolean {
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export function watchNotificationText(w: Watch, r: MergedResult): { title: string; text: string } {
-  const p = parseRelease(r.name);
+  const p = parseName(r.name);
+  const release = parseRelease(r.name);
   const name = (p.title ?? '').trim() || w.query;
-  const title = `${name}${p.resolution ? ` ${p.resolution}p` : ''} is up`;
+  const title = `${name}${release.resolution ? ` ${release.resolution}` : ''} is up`;
   const parts: string[] = [];
   if (r.sizeBytes !== undefined && r.sizeBytes > 0) parts.push(formatBytes(r.sizeBytes));
   if (r.seeders !== undefined && r.seeders >= 0) parts.push(`${r.seeders} sharing`);

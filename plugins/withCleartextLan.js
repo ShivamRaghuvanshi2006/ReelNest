@@ -1,10 +1,7 @@
 // Expo config plugin: allow plain http from the app's JS `fetch` in release builds.
-// Why: the assistant's custom provider (Ollama) is reached at http://192.168.x.x:11434. Android 9+ blocks
-// cleartext traffic by default, and only dev builds relax that, so a release build could never reach it.
 // Limits: Android's network-security-config matches domains only, never IP ranges, so it cannot say "private
 // addresses only". The base config therefore permits cleartext everywhere, with the system trust anchors only
-// (no user-installed CAs). The real restriction lives in app code: utils/prefs/assistant.ts checkBaseUrl accepts
-// http only for private hosts. This config does not touch the Rust engine: its sockets (reqwest, librqbit) bypass
+// (no user-installed CAs). This config does not touch the Rust engine: its sockets (reqwest, librqbit) bypass
 // the Android policy and enforce their own rules.
 // If the manifest already names another networkSecurityConfig, it is left alone and a warning is printed.
 // Docs: https://developer.android.com/privacy-and-security/security-config

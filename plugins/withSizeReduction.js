@@ -26,7 +26,7 @@ ${MARKER}
 // commons-codec arrives with expo-file-system (legacy module: DigestUtils, Hex). Its 128 files under
 // language/bm/ are Beider-Morse phonetic rule tables, read only by org.apache.commons.codec.language.bm.*,
 // which nothing here or in expo-file-system touches. libzstd-kmp.so is NOT excluded: expo/fetch sends
-// "Accept-Encoding: zstd, br, gzip" and needs it to decode zstd replies (assistant chat).
+// "Accept-Encoding: zstd, br, gzip" and needs it to decode zstd replies.
 const PACKAGING_MARKER = '// reelnest-packaging-excludes';
 const PACKAGING_BLOCK = `
     ${PACKAGING_MARKER}

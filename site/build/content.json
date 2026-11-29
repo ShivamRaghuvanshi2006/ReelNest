@@ -35,13 +35,6 @@
       "title": "Get new releases automatically",
       "caption": "Follow a feed and matching items download for you.",
       "description": "The Feeds tab: 3 feeds with 6 new items, auto-download rules for Blender Studio and Debian releases, and new items with size, age and a download or done mark."
-    },
-    {
-      "id": "assistant",
-      "source": "assistant-v2.html",
-      "title": "An assistant that asks first",
-      "caption": "Optional. It shows every change and waits for you to confirm.",
-      "description": "The assistant: a request to find Sintel in 4K and check it fits, its answer, and an Add torrent card with size and space left, waiting on Add or Not now."
     }
   ],
   "features": [
@@ -130,19 +123,6 @@
       "screen": "feeds"
     },
     {
-      "id": "assistant",
-      "title": "An assistant that asks first (optional)",
-      "text": "Ask in plain words, like \"find the latest season of this show in 1080p\" or \"what's eating my storage?\". It searches, compares results, checks size and free space, and shows what it wants to add. Nothing is added or changed until you confirm.",
-      "specs": [
-        "Runs on your own [OpenRouter](https://openrouter.ai) key, kept in the phone's secure storage",
-        "Can use free models",
-        "Keeps working when you switch tabs or leave the app",
-        "Chats are saved and come back after a restart",
-        "Turn it off and its tab disappears"
-      ],
-      "screen": "assistant"
-    },
-    {
       "id": "control",
       "title": "You stay in control",
       "text": "Rules for when and how ReelNest downloads, so it fits your data plan, your battery and your storage.",
@@ -183,7 +163,7 @@
     ],
     [
       "Does ReelNest collect my data or use analytics?",
-      "No. ReelNest has no analytics or ads SDKs. It contacts only what you use: the sites you open, the block-list addresses in Settings, the public sources you search, the subtitle sources you turn on, and OpenRouter when you use the assistant. Torrents also connect to trackers and other peers, as every torrent client does."
+      "No. ReelNest has no analytics or ads SDKs. It contacts only what you use: the sites you open, the block-list addresses in Settings, the public sources you search, and the subtitle sources you turn on. Torrents also connect to trackers and other peers, as every torrent client does."
     ],
     [
       "Why isn't ReelNest on the Google Play Store?",
@@ -294,10 +274,6 @@
       "Once a day, and when you tap Check for updates, ReelNest asks api.github.com for the latest release. GitHub sees your IP address and the app version. Turning off Check automatically in Settings → About stops the daily request. The update file downloads from GitHub's release file servers. By default ReelNest downloads updates on Wi-Fi and asks before installing. Pick 'Tell me' to decide each time."
     ],
     [
-      "What does the AI assistant do, and do I need it?",
-      "You don't need it. The assistant is optional: it searches, compares results, checks size and free space, and explains problems, and it always waits for you to tap Confirm. It runs on your own OpenRouter key, kept in secure storage, and can use free models. Turn it off and its tab disappears."
-    ],
-    [
       "Is ReelNest open source?",
       "Yes. ReelNest is free software under the GNU General Public License v3.0: you can use, study, change and share it. The source code is on [GitHub](https://github.com/ShivamRaghuvanshi2006/ReelNest). The torrent engine is a modified copy of [librqbit](https://github.com/ikatson/rqbit) by Igor Katson, under the Apache License 2.0. Its subtitle sources are ported from the [Bazarr+](https://github.com/LavX/bazarr-provider-catalog) provider catalog (MIT)."
     ],
@@ -344,7 +320,7 @@
       {
         "heading": "What stays on your phone",
         "body": [
-          "Your transfers, settings, feeds, watched searches, the assistant chat if you use it, and a crash log. They stay on the phone. Clearing ReelNest's data or uninstalling it deletes them.",
+          "Your transfers, settings, feeds, watched searches and crash log. They stay on the phone. Clearing ReelNest's data or uninstalling it deletes them.",
           "The crash log leaves the phone only if you copy it from About and send it somewhere yourself. A backup is a file you save where you choose."
         ]
       },
@@ -368,13 +344,6 @@
         "body": [
           "Once a day, and when you tap Check now in Settings → About, ReelNest fetches harshdayal.dev/reelnest/lists/sources.json and the ad block list addresses (raw.githubusercontent.com by default). The first holds search and subtitle source addresses, any source ReelNest turned off, and the default trackers. ReelNest checks its signature before it uses it.",
           "These requests carry no cookies and no identifiers. The sites see your IP address, like any download. Turning off Update lists automatically in Settings → About stops the daily requests."
-        ]
-      },
-      {
-        "heading": "The assistant",
-        "body": [
-          "The assistant is off until you set it up. If you turn it on, your messages go to the AI provider you pick: OpenRouter, OpenAI, Anthropic, Groq, or an address you enter. So do the results of actions it runs for you, such as search results or the names and sizes of your transfers.",
-          "You use your own key, kept in Android's encrypted storage on the phone. ReelNest never receives the key or the chat. The provider's own privacy policy covers what it does with your messages."
         ]
       },
       {

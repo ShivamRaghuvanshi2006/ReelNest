@@ -37,7 +37,7 @@ check('search direct-add stays manual (no from marker)', !/params: \{ source: r\
 check('Sheet keeps KeyboardAvoidingView for iOS only', /behavior=\{Platform\.OS === 'ios' \? 'padding' : undefined\}/.test(sheet));
 check('Sheet measures how much the keyboard covers it (shared useKeyboardInset)', /useKeyboardInset\(\)/.test(sheet) && /ref=\{kbRef\}/.test(sheet));
 check('Sheet pads by the inset on Android only', /Platform\.OS === 'android' \? inset : 0/.test(sheet) && /paddingBottom: kb/.test(sheet));
-check('no keyboard, no jump: the inset is 0 until the keyboard shows', /useState\(0\)/.test(read('components/assistant/useKeyboardInset.ts')));
+check('no keyboard, no jump: the inset is 0 until the keyboard shows', /useState\(0\)/.test(read('components/ui/useKeyboardInset.ts')));
 
 if (failed) {
   console.error(`\n${failed} check(s) failed`);

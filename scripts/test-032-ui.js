@@ -52,9 +52,8 @@ async function main() {
   check("button is 'Start the downloader'", /START_ENGINE_LABEL = 'Start the downloader'/.test(addErr));
   const errScreen = read('app/engine-error.tsx');
   check('error screen messages say downloader', /The downloader took too long to start\./.test(errScreen) && /The downloader didn't say why\./.test(errScreen));
-  check("assistant NOT_READY says downloader", /The downloader isn't ready yet\./.test(read('utils/assistant/toolRunner.ts')));
   const gone = ['Engine failed to start', 'Start engine', 'The download engine'];
-  const shown = ['constants/copy.ts', 'utils/addErrorNotice.ts', 'app/engine-error.tsx', 'utils/assistant/toolRunner.ts', 'modules/reelnest-engine/src/ReelNestNativeBridge.ts']
+  const shown = ['constants/copy.ts', 'utils/addErrorNotice.ts', 'app/engine-error.tsx', 'modules/reelnest-engine/src/ReelNestNativeBridge.ts']
     .map((f) => read(f).split('\n').filter((l) => !/^\s*(\*|\/\/|\/\*)/.test(l)).join('\n'));
   for (const s of gone) check(`no "${s}" left in user-facing copy`, shown.every((t) => !t.includes(s)));
 

@@ -1,4 +1,4 @@
-// Browse: what is new or popular in one kind of thing, with no title (the assistant's browse_torrents tool).
+// Browse: what is new or popular in one kind of thing, with no title.
 // The sources are listing endpoints that take no query: YTS list_movies, Knaben /v1 without a query, The Pirate
 // Bay's precompiled top-100 lists and Nyaa's front-page RSS. Each answer goes through the provider's own parse(),
 // so rows, names and magnets are built exactly like a search row.
@@ -15,7 +15,7 @@ import { parseNyaaRss } from './providers/nyaa.ts';
 import { parse as parseTpb } from './providers/tpb.ts';
 import { parse as parseYts } from './providers/yts.ts';
 import type { Category, SearchProvider, SearchResult, SearchUpdate, SourceStatus } from './types.ts';
-import { parseRelease } from '../assistant/releaseName.ts';
+import { parseName } from '../subtitles/parseName.ts';
 
 export type BrowseKind = 'movies' | 'tv' | 'anime' | 'books' | 'games' | 'music' | 'apps';
 export type BrowseOrder = 'new' | 'popular';
@@ -45,8 +45,8 @@ export function inPeriod(publishedAt: number | undefined, period: BrowsePeriod, 
  */
 export function isNewRelease(name: string, kind: BrowseKind, now: number): boolean {
   if (kind !== 'movies' && kind !== 'tv') return true;
-  const p = parseRelease(name);
-  if (kind === 'tv' && (p.episodes?.length ?? 0) > 0) return true;
+  const p = parseName(name);
+  if (kind === 'tv' && p.episode !== undefined) return true;
   if (p.year === undefined) return false;
   return p.year >= new Date(now).getUTCFullYear() - 1;
 }
@@ -57,8 +57,8 @@ export function isNewRelease(name: string, kind: BrowseKind, now: number): boole
  */
 export function fitsKind(name: string, kind: BrowseKind): boolean {
   if (kind !== 'movies' && kind !== 'tv') return true;
-  const p = parseRelease(name);
-  const episodic = p.season !== undefined || (p.episodes?.length ?? 0) > 0 || p.completeSeries === true;
+  const p = parseName(name);
+  const episodic = p.season !== undefined || p.episode !== undefined || p.absoluteEpisode !== undefined || /complete[\s._-]*(?:series|collection)/i.test(name);
   return kind === 'tv' ? episodic : !episodic;
 }
 
@@ -91,10 +91,10 @@ function normTitle(s: string): string {
  * Two copies of the same film (720p and 1080p, two groups, two sources) get the same key.
  */
 export function workKey(name: string, kind: BrowseKind): string {
-  const p = parseRelease(name);
+  const p = parseName(name);
   const title = normTitle(p.title ?? name) || normTitle(name);
   if (kind === 'tv' || kind === 'anime') {
-    const eps = p.episodes && p.episodes.length > 0 ? p.episodes.join(',') : '';
+    const eps = p.episode !== undefined ? String(p.episode) : p.absoluteEpisode !== undefined ? String(p.absoluteEpisode) : '';
     if (p.season !== undefined || eps) return `${title}|s${p.season ?? ''}|e${eps}`;
   }
   return `${title}|${p.year ?? ''}`;

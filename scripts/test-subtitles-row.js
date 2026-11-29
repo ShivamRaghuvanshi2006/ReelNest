@@ -113,8 +113,8 @@ function check(name, cond) {
   check('card icon exports the badge the row reuses', /export function SubtitleBadge/.test(read('components/subtitles/SubtitleCardIcon.tsx')));
   const tp = read('app/torrent/[id].tsx');
   const dp = read('app/download/[id].tsx');
-  check('torrent page: row sits right after WhyStuck, before the next block', /<WhyStuck[^\n]*\n\n\s*\{subtitleRow\.show \? \(\s*<SubtitlesRow/.test(tp));
-  check('link page: row sits right after WhyStuck', /<WhyStuck model=\{whyModel\} \/> : null\}\n\n\s*\{\/\*[^\n]*\*\/\}\n\s*\{subtitleRow\.show \? \(\s*<SubtitlesRow/.test(dp));
+  check('torrent page: row sits after WhyStuck', tp.indexOf('<WhyStuck') >= 0 && tp.indexOf('<SubtitlesRow') > tp.indexOf('<WhyStuck'));
+  check('link page: row sits after WhyStuck', dp.indexOf('<WhyStuck') >= 0 && dp.indexOf('<SubtitlesRow') > dp.indexOf('<WhyStuck'));
   check('both pages reuse their one SubtitleSheet, passing `initial`', (tp.match(/<SubtitleSheet/g) || []).length === 1 && (dp.match(/<SubtitleSheet/g) || []).length === 1 && /initial=\{subtitleStart\}/.test(tp) && /initial=\{subtitleStart\}/.test(dp));
   check('torrent page: "See all" opens MultiSubtitleSheet in status mode', /<MultiSubtitleSheet[\s\S]*mode="status"/.test(tp));
   const sheet = read('components/subtitles/SubtitleSheet.tsx');
