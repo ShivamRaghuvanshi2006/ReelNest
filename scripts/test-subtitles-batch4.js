@@ -100,8 +100,9 @@ async function main() {
     const bad = await rejects((async () => ss.parseRows('plain'))());
     check('a page that is not HTML is a parse error', bad && bad.kind === 'parse');
 
-    const srt = util.toPayload(raw('supersubtitles/download_movie.srt'), { language: 'hu', nameHint: 'x.srt', requireCues: true });
-    check('download: BOM text is passed on as text/srt', srt.kind === 'text' && srt.format === 'srt' && srt.bytes.length === 2500);
+    const srtBytes = raw('supersubtitles/download_movie.srt');
+    const srt = util.toPayload(srtBytes, { language: 'hu', nameHint: 'x.srt', requireCues: true });
+    check('download: BOM text is passed on as text/srt', srt.kind === 'text' && srt.format === 'srt' && srt.bytes.length === srtBytes.length);
     const zip = util.toPayload(raw('supersubtitles/download_pack_head.zip'), { language: 'hu', requireCues: true });
     check('download: a pack is a zip payload', zip.kind === 'zip');
 
@@ -150,8 +151,9 @@ async function main() {
     const rarErr = await rejects((async () => util.toPayload(raw('titrari/download_rar_head.rar'), { language: 'ro', requireCues: true }))());
     check('download: RAR is "file type isn\'t supported"', rarErr && rarErr.kind === 'parse' && /file type isn't supported/.test(rarErr.message));
     check('download: zip is a zip payload', util.toPayload(raw('titrari/download_zip_head.zip'), { language: 'ro', requireCues: true }).kind === 'zip');
-    const t = util.toPayload(raw('titrari/download_text_cp1252.srt'), { language: 'ro', requireCues: true });
-    check('download: single-byte Romanian text is passed on as it is, format srt', t.kind === 'text' && t.format === 'srt' && t.bytes.length === 2500);
+    const roBytes = raw('titrari/download_text_cp1252.srt');
+    const t = util.toPayload(roBytes, { language: 'ro', requireCues: true });
+    check('download: single-byte Romanian text is passed on as it is, format srt', t.kind === 'text' && t.format === 'srt' && t.bytes.length === roBytes.length);
 
     const run = await withFetch(
       (url) => [text('titrari/movie_search_ro.html'), { status: 200, headers: { 'content-type': 'text/html; charset=UTF-8' } }],

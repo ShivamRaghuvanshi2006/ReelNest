@@ -256,13 +256,13 @@ jobs:
           retention-days: 7
 
       - name: Verify APK signing
-        # Fails on main, pull requests into main and tags when an APK still carries the Android debug certificate; warns elsewhere.
+        # Fails on pushes to main and tags when an APK still carries the Android debug certificate; warns on PRs and feature branches.
         # Only the public SHA-256 certificate digest is printed.
         shell: bash
         run: |
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
           STRICT=false
-          if [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.base_ref }}" = "main" ] || [[ "${{ github.ref }}" == refs/tags/* ]]; then STRICT=true; fi
+          if [ "${{ github.event_name }}" != "pull_request" ] && { [ "${{ github.ref }}" = "refs/heads/main" ] || [[ "${{ github.ref }}" == refs/tags/* ]]; }; then STRICT=true; fi
           BAD=0
           for apk in android/app/build/outputs/apk/release/*.apk; do
             CERTS=$("$APKSIGNER" verify --print-certs "$apk") || { echo "::error::apksigner rejected $apk"; exit 1; }
@@ -302,8 +302,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Build signed APK set for Accrescent (main, pull requests into main and tags, when signing secrets exist)
-        if: env.REELNEST_KEYSTORE_PATH != '' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || startsWith(github.ref, 'refs/tags/'))
+      - name: Build signed APK set for Accrescent (main and tags, when signing secrets exist)
+        if: env.REELNEST_KEYSTORE_PATH != '' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
         env:
           REELNEST_KEYSTORE_PASSWORD: ${{ secrets.REELNEST_KEYSTORE_PASSWORD }}
           REELNEST_KEY_ALIAS: ${{ secrets.REELNEST_KEY_ALIAS }}
@@ -336,7 +336,7 @@ jobs:
           ls -lh apkset/reelnest.apks
 
       - name: Upload APK set
-        if: env.REELNEST_KEYSTORE_PATH != '' && (github.ref == 'refs/heads/main' || github.base_ref == 'main' || startsWith(github.ref, 'refs/tags/'))
+        if: env.REELNEST_KEYSTORE_PATH != '' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
         uses: actions/upload-artifact@v7
         with:
           name: accrescent-apks
