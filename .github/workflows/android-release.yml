@@ -1,0 +1,201 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, for example v1.0.0'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  tests:
+    name: Test JavaScript and contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+      - run: npm run typecheck
+      - run: npm test
+
+  rust-android:
+    name: Build Rust Android libraries
+    uses: ./.github/workflows/_rust-android.yml
+    with:
+      abis: 'arm64-v8a,armeabi-v7a,x86_64'
+
+  build:
+    name: Build release APK
+    needs: [tests, rust-android]
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.tag.outputs.release_tag }}
+      debug_signed: ${{ steps.signing.outputs.debug_signed }}
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      GRADLE_OPTS: "-Xmx4g -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
+      REELNEST_ABIS: 'arm64-v8a,armeabi-v7a,x86_64'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+
+      - name: Install Android NDK
+        run: |
+          NDK="ndk;27.1.12297006"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "$NDK" >/dev/null
+          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: jniLibs-*
+          merge-multiple: true
+          path: modules/reelnest-engine/android/src/main/jniLibs
+
+      - run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+      - run: npx expo prebuild --platform android --clean
+
+      - name: Decode release keystore
+        env:
+          REELNEST_KEYSTORE_B64: ${{ secrets.REELNEST_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$REELNEST_KEYSTORE_B64" ]; then
+            umask 077
+            printf '%s' "$REELNEST_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/reelnest-release.jks"
+            echo "REELNEST_KEYSTORE_PATH=$RUNNER_TEMP/reelnest-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Release signing secrets are not configured; this build will be clearly marked as debug-signed."
+          fi
+
+      - name: Assemble APK
+        env:
+          REELNEST_KEYSTORE_PASSWORD: ${{ secrets.REELNEST_KEYSTORE_PASSWORD }}
+          REELNEST_KEY_ALIAS: ${{ secrets.REELNEST_KEY_ALIAS }}
+          REELNEST_KEY_PASSWORD: ${{ secrets.REELNEST_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+
+      - name: Verify APK signing and files
+        id: signing
+        shell: bash
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          DEBUG=false
+          shopt -s nullglob
+          APKS=(android/app/build/outputs/apk/release/*.apk)
+          test ${#APKS[@]} -gt 0
+          for apk in "${APKS[@]}"; do
+            test -s "$apk"
+            CERTS=$("$APKSIGNER" verify --print-certs "$apk")
+            echo "$(basename "$apk"): $(echo "$CERTS" | grep -m1 'certificate SHA-256 digest')"
+            if echo "$CERTS" | grep -q 'CN=Android Debug'; then DEBUG=true; fi
+          done
+          echo "debug_signed=$DEBUG" >> "$GITHUB_OUTPUT"
+          if [ "$DEBUG" = "true" ]; then
+            echo "::warning::The APK is debug-signed because release signing secrets are unavailable."
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: reelnest-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            release-notes
+            scripts/release-notes.js
+      - uses: actions/download-artifact@v8
+        with:
+          name: reelnest-apk
+          path: release-apks
+
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.build.outputs.release_tag }}"
+          DEBUG="${{ needs.build.outputs.debug_signed }}"
+          mkdir -p release-assets
+          SRC=$(find release-apks -type f -name 'app-universal-release.apk' | head -n 1)
+          test -n "$SRC"
+          test -s "$SRC"
+          if [ "$DEBUG" = "true" ]; then
+            OUT="release-assets/ReelNest-${TAG}-debug.apk"
+          else
+            OUT="release-assets/ReelNest-${TAG}-universal.apk"
+          fi
+          cp "$SRC" "$OUT"
+          cd release-assets
+          sha256sum * > SHA256SUMS
+          ls -lh
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          TAG="${{ needs.build.outputs.release_tag }}"
+          node scripts/release-notes.js build "$TAG" > release-body.md
+          if [ "${{ needs.build.outputs.debug_signed }}" = "true" ]; then
+            printf '\n## Signing\nThis APK is debug-signed because release signing secrets are not configured. It is suitable for testing, not as a production-signed release.\n' >> release-body.md
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.build.outputs.release_tag }}
+          name: ReelNest ${{ needs.build.outputs.release_tag }}
+          body_path: release-body.md
+          files: |
+            release-assets/*.apk
+            release-assets/SHA256SUMS
+          draft: false
+          prerelease: false

@@ -45,7 +45,10 @@ function releaseTag(v, beta = true) {
 }
 
 function checkTag(tag, v) {
-  return tag === releaseTag(v, true) || tag === releaseTag(v, false);
+  const { major, minor } = parseVersion(v);
+  return tag === releaseTag(v, true)
+    || tag === releaseTag(v, false)
+    || tag === `v${major}.${minor}.0`;
 }
 
 function main(argv) {
