@@ -113,11 +113,12 @@ check('index.html: no link to releases/latest outside the FAQ prose', latestLink
 const dlButtons = anchors.filter((a) => /data-dl=/.test(a));
 check('index.html: at least 4 smart Download buttons', dlButtons.length >= 4);
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).expo.version;
-const baked = `https://github.com/ShivamRaghuvanshi2006/ReelNest/releases/download/v${version}/ReelNest-v${version}-universal.apk`;
+const tag = version === '1.0' ? 'v1.0.0' : `v${version}`;
+const baked = `https://github.com/ShivamRaghuvanshi2006/ReelNest/releases/download/${tag}/ReelNest-${tag}-universal.apk`;
 check('index.html: every smart button bakes the universal APK of the app.json version', dlButtons.length > 0 && dlButtons.every((a) => a.includes(`href="${baked}"`)));
 check('index.html: no button text says arm64 any more', !dlButtons.some((a) => /arm64/.test(a)));
 check('index.html: "All releases on GitHub" link exists', /<a[^>]*href="https:\/\/github\.com\/ShivamRaghuvanshi2006\/ReelNest\/releases"[^>]*>[^<]*All releases on GitHub/.test(html));
-check('index.html: static fallback lists the baked version\'s four APKs', ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'].every((k) => html.includes(`/download/v${version}/ReelNest-v${version}-${k}.apk"`)));
+check('index.html: static fallback lists the baked version\'s four APKs', ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'].every((k) => html.includes(`/download/${tag}/ReelNest-${tag}-${k}.apk"`)));
 check('index.html: main button label is "Download latest"', /data-dl="main"[^>]*>[\s\S]*?<span data-dl-label>Download latest<\/span>/.test(html));
 check('index.html: includes download.js with defer', /<script src="\/reelnest\/assets\/download\.js" defer><\/script>/.test(html));
 check('QR svg is committed and download.js uses it', fs.existsSync(path.join(ROOT, 'site/assets/qr-reelnest.svg')) && fs.readFileSync(path.join(ROOT, 'site/assets/download.js'), 'utf8').includes('qr-reelnest.svg'));

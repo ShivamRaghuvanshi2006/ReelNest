@@ -169,11 +169,7 @@ jobs:
           SRC=$(find release-apks -type f -name 'app-universal-release.apk' | head -n 1)
           test -n "$SRC"
           test -s "$SRC"
-          if [ "$DEBUG" = "true" ]; then
-            OUT="release-assets/ReelNest-${TAG}-debug.apk"
-          else
-            OUT="release-assets/ReelNest-${TAG}-universal.apk"
-          fi
+          OUT="release-assets/ReelNest-${TAG}-universal.apk"
           cp "$SRC" "$OUT"
           cd release-assets
           sha256sum * > SHA256SUMS
