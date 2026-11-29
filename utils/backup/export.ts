@@ -40,13 +40,6 @@ export interface ExportDeps {
   stats?: StatsSection | null;
 }
 
-/** The assistant prefs without anything that points at a key. The key itself lives in secure store and is never read. */
-function assistantForExport(raw: unknown): unknown {
-  if (!isPlainObject(raw)) return raw;
-  const { keyRef: _keyRef, tokensUsed: _tokensUsed, ...rest } = raw as Record<string, unknown>;
-  return rest;
-}
-
 /** Search prefs without per-site check state, recents and cookies' bookkeeping. */
 function searchForExport(raw: unknown): unknown {
   if (!isPlainObject(raw)) return raw;
@@ -90,7 +83,6 @@ export async function buildBackup(deps: ExportDeps): Promise<Backup> {
   for (const key of PREF_KEY_LIST) {
     let value = deps.readPref(key);
     if (value === undefined || value === null) continue;
-    if (key === PREF_KEYS.assistant) value = assistantForExport(value);
     if (key === PREF_KEYS.search) value = searchForExport(value);
     prefs[key] = scrubSecrets(value);
   }

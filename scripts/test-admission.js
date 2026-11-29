@@ -74,7 +74,7 @@ async function main() {
     check(`${f}: the space banner uses the hook's body, not the generic line`, /body=\{noSpace\}/.test(src) && !/notEnoughSpace\.body/.test(src));
   }
   // SM-35 counts link downloads: every caller must hand pendingNeedOf the downloads as well as the torrents.
-  for (const f of ['app/add-torrent.tsx', 'app/(tabs)/search.tsx', 'components/transfers/lowSpace.ts', 'utils/useDownloadAdmission.ts', 'utils/assistant/toolRunner.ts']) {
+  for (const f of ['app/add-torrent.tsx', 'app/(tabs)/search.tsx', 'components/transfers/lowSpace.ts', 'utils/useDownloadAdmission.ts']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
     const calls = [...src.matchAll(/pendingNeedOf\(([\s\S]*?)\)\s*;?\s*$/gm)];
     const real = src.split('\n').filter((l) => /pendingNeedOf\(/.test(l) && !/^\s*(import|\/\/|\*)/.test(l));

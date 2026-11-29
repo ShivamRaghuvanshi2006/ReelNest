@@ -97,7 +97,7 @@ export default function SearchScreen() {
   const [prefs, updatePrefs] = useSearchPrefs();
 
   const [query, setQuery] = useState('');
-  // An optional `q` route param (from assistant links) prefills the query once, then is cleared.
+  // An optional `q` route param prefills the query once, then is cleared.
   // The search effect below runs on the trimmed query, so setting it starts the search.
   // `c` (a category) comes with it from a Watch notification.
   const { q: qParam, c: cParam } = useLocalSearchParams<{ q?: string; c?: string }>();

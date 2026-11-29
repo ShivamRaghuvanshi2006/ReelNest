@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Watch for a title (docs/contracts-0.19/watch.md). Pure logic: matching, new-vs-seen, filters, scheduling,
-// store round-trip and cap, notification text, the background cycle, and the assistant tool -> proposal card.
+// store round-trip and cap, notification text and the background cycle.
 // Needs Node 22.18+ (runs the TypeScript sources directly). No network, no device.
 process.removeAllListeners('warning');
 
@@ -28,10 +28,6 @@ async function main() {
   const L = await import('../utils/watch/logic.ts');
   const { createWatchStore } = await import('../utils/watch/storeCore.ts');
   const { runWatchCycle } = await import('../utils/watch/cycle.ts');
-  const { createToolRunner } = await import('../utils/assistant/toolRunner.ts');
-  const { validateArgs, TOOLS, PROPOSAL_TOOLS } = await import('../utils/assistant/tools.ts');
-  const { buildSystemPrompt } = await import('../utils/assistant/systemPrompt.ts');
-
   const NOW = 1_800_000_000_000;
   const mkId = (id, o = {}) => ({ ...mk(o), id });
   const mk = (o = {}) => L.newWatch({ query: 'Primetime', category: 'movies', ...o }, NOW, () => 0.123456);
@@ -69,7 +65,7 @@ async function main() {
   check('best fresh match is the most shared', best.best && best.best.infoHash === hash('e') && best.fresh.length === 2, best.best?.name);
   check('all fresh ones are recorded as seen', best.nextSeen.includes(hash('d')) && best.nextSeen.includes(hash('e')));
 
-  console.log('watch: title matching reuses the assistant scoring');
+  console.log('watch: title matching');
   const spaced = mk({ query: 'prime time' });
   const sp = L.evaluateWatch({ ...spaced, seen: ['zz'] }, [a], NOW);
   check('"prime time" matches "Primetime"', sp.fresh.length === 1, sp);
@@ -230,58 +226,6 @@ async function main() {
     check('mobile data allowed: runs on a metered network', r.checked === 1);
   }
 
-  console.log('watch: assistant tool and proposal card');
-  check('watch_title is a proposal tool the model sees', PROPOSAL_TOOLS.has('watch_title') && TOOLS.some((t) => t.function.name === 'watch_title'));
-  const def = TOOLS.find((t) => t.function.name === 'watch_title').function;
-  check('schema is closed and requires the query', def.parameters.additionalProperties === false && def.parameters.required.includes('query') && def.parameters.properties.min_resolution && def.parameters.properties.max_size_gb && def.parameters.properties.category, def.parameters);
-  const eng = {
-    async listTorrents() { return { ok: true, torrents: [], downloads: [] }; },
-    async getFreeSpace() { return { ok: true, path: '/x', freeBytes: 50 * GB, totalBytes: 128 * GB, mode: 'direct' }; },
-  };
-  let watchCalls = [];
-  let existing = [];
-  const watchApi = {
-    count: () => existing.length,
-    has: (q, c) => existing.some((e) => e.q === q.toLowerCase() && e.c === c),
-    add: (input) => { watchCalls.push(input); existing.push({ q: input.query.toLowerCase(), c: input.category }); return { ok: true }; },
-  };
-  const runner = createToolRunner({
-    async search() { return { results: [], sources: [], done: true }; },
-    searchPrefs: () => ({ warnUnsafe: true, providers: new Map() }),
-    async resolveResult(r) { return r; },
-    engine: eng,
-    playbackSupport: async () => null,
-    now: () => NOW,
-    watch: watchApi,
-  });
-  const v = validateArgs('watch_title', { query: 'Primetime', category: 'movies', min_resolution: 2160, max_size_gb: 15, reason: 'You asked to be told.' }, runner.registry);
-  check('valid arguments pass', v.ok === true, v);
-  check('a bad resolution fails', validateArgs('watch_title', { query: 'Primetime', min_resolution: 999 }, runner.registry).ok === false);
-  const extra = validateArgs('watch_title', { query: 'Primetime', interval: 1 }, runner.registry);
-  check('an unknown field (interval) never reaches the card', extra.ok === false || !('interval' in extra.args), extra);
-  const card = await runner.prepareCard('c1', 'watch_title', v.args);
-  check('builds a confirm card, nothing created yet', !('error' in card) && card.tool === 'watch_title' && card.title === 'Watch for this title?' && card.confirmLabel === 'Watch' && watchCalls.length === 0, card);
-  check('card facts say interval, network and filters', card.facts.some((f) => /6 hours/.test(f) && /Wi-Fi only/.test(f)) && card.facts.some((f) => /2160p/.test(f) && /15 GB/.test(f)) && card.facts.some((f) => /0 of 20|1 of 20|of 20/.test(f)), card.facts);
-  check('card shows the query as the source name', card.sourceName === 'Primetime', card.sourceName);
-  check('card is not danger', card.danger === false && card.risky === false);
-  const rv = await runner.revalidate('c1');
-  check('revalidate passes with room', rv.ok === true, rv);
-  const done = await runner.execute('c1');
-  check('Confirm creates the watch with the filters', done.ok === true && watchCalls.length === 1 && watchCalls[0].query === 'Primetime' && watchCalls[0].category === 'movies' && watchCalls[0].minResolution === 2160 && watchCalls[0].maxSizeGb === 15, { done, watchCalls });
-  const again = await runner.execute('c1');
-  check('a second Confirm does not create a second watch', watchCalls.length === 1 && again.ok === true);
-  const dupCard = await runner.prepareCard('c2', 'watch_title', validateArgs('watch_title', { query: 'primetime', category: 'movies' }, runner.registry).args);
-  check('already watching: plain error, no card', 'error' in dupCard && /already/i.test(dupCard.error), dupCard);
-  existing = Array.from({ length: 20 }, (_, i) => ({ q: `q${i}`, c: 'all' }));
-  const capCard = await runner.prepareCard('c3', 'watch_title', validateArgs('watch_title', { query: 'Another', category: 'all' }, runner.registry).args);
-  check('at 20 watches: plain error, no card', 'error' in capCard && /20/.test(capCard.error), capCard);
-  const bare = createToolRunner({ search: async () => ({ results: [], sources: [], done: true }), searchPrefs: () => ({ warnUnsafe: true, providers: new Map() }), async resolveResult(r) { return r; }, engine: eng, playbackSupport: async () => null, now: () => NOW });
-  const noApi = await bare.prepareCard('c4', 'watch_title', validateArgs('watch_title', { query: 'Primetime' }, bare.registry).args);
-  check('without a watch store the tool says so plainly', 'error' in noApi, noApi);
-
-  console.log('watch: system prompt');
-  const p = buildSystemPrompt({ now: new Date('2026-11-12T12:10:00Z'), timeZone: 'Asia/Kolkata' });
-  check('the prompt tells the model to use watch_title and that it only proposes', /watch_title \(a card\)/.test(p.split('<approach>')[1].split('</approach>')[0]));
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

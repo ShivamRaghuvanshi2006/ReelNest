@@ -53,15 +53,6 @@ export function removeWatchFromStore(id: string): void {
   commit(core.remove(id));
 }
 
-/** What the Assistant's runner needs (ToolRunnerDeps.watch). */
-export const watchApi = {
-  count: () => core.list().length,
-  has: (query: string, category: string) => core.list().some((w) => sameWatch(w, { query, category })),
-  add: (input: WatchInput): { ok: true } | { ok: false; error: string } => {
-    const r = addWatchToStore(input);
-    return r.ok ? { ok: true } : { ok: false, error: r.error };
-  },
-};
 
 function subscribe(l: () => void): () => void {
   listeners.add(l);

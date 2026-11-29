@@ -84,7 +84,7 @@ const count = (g) => g.flat().reduce((s, v) => s + v, 0);
 async function main() {
   const { ICON_PATHS } = await import('../components/icons.generated.ts');
   const G = await import('../components/tabs/tabGlyphs.ts');
-  const names = ['tab-transfers', 'tab-search', 'tab-feeds', 'tab-settings', 'tab-assistant', 'tab-browse'];
+  const names = ['tab-transfers', 'tab-search', 'tab-feeds', 'tab-settings', 'tab-browse'];
   // The Browser tab animates the plain 'network' icon.
   const source = (name) => ICON_PATHS[name === 'tab-browse' ? 'network' : name];
 

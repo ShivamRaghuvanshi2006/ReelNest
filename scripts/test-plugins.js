@@ -56,7 +56,7 @@ assert(applyKeepRules('').includes('com.reelnest.engine'));
   assert(filters.some((f) => f.action === 'SEND_MULTIPLE'), 'SEND_MULTIPLE filter');
   assert(app.plugins.includes('./plugins/withBackupRules.js') && app.plugins.includes('./plugins/withShareIntents.js'));
 }
-// --- cleartext for the home network (custom assistant provider) ---
+// --- cleartext for the home network ---
 {
   const { networkSecurityXml, applyNetworkSecurityConfig } = require('../plugins/withCleartextLan');
   const xml = networkSecurityXml();

@@ -155,7 +155,7 @@ export async function restoreBackup(backup: Backup, parts: ReadonlySet<RestorePa
       // settings stay as they were
     }
   }
-  for (const part of ['settings', 'search', 'feeds', 'schedule', 'assistant'] as const) {
+  for (const part of ['settings', 'search', 'feeds', 'schedule'] as const) {
     if (!parts.has(part)) continue;
     for (const key of PART_PREFS[part]) {
       const value = backup.prefs[key];

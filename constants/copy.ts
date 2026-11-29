@@ -3,7 +3,6 @@ import { formatBytes } from './format.ts';
 /**
  * One voice for notices, banners and empty states. Every string a notice, banner or empty state
  * shows lives here, grouped by screen, so scripts/test-copy-voice.js can lint them all.
- * (Native error messages, assistant output and the assistant system prompt are out of scope.)
  *
  * Voice
  *   - Plain, calm, second person. Sentence case. No "!", "Successfully", "Oops", "Uh oh",
@@ -33,7 +32,7 @@ import { formatBytes } from './format.ts';
  *   - magnet link: never "magnet URL". folder: never "directory" or "path".
  *   - source: a place Search looks in. Never "provider" or "indexer" on screen.
  *   Known outliers left alone because they come from outside this file: native error messages
- *   ("already in your list") and the assistant ("Already in your downloads").
+ *   ("already in your list").
  */
 
 export const glossary = {
@@ -535,12 +534,10 @@ export const tabsCopy = {
   hint: 'Choose which tabs show and their order. Applies as soon as you change it.',
   reorderHint: 'Hold a tab and drag to reorder.',
   alwaysShown: 'Always shown',
-  assistantNote: 'Turn the Assistant on in Settings to add its tab here.',
   names: {
     index: 'Transfers',
     search: 'Search',
     feeds: 'Feeds',
-    assistant: 'Assistant',
     browse: 'Browser',
     settings: 'Settings',
   },
@@ -627,7 +624,6 @@ export const backupCopy = {
     search: 'Search sources',
     feeds: 'Feeds and rules',
     schedule: 'Schedule',
-    assistant: 'Assistant',
     torrents: 'Torrents',
     downloads: 'Downloads',
   },

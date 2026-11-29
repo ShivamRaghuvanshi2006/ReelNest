@@ -5,10 +5,6 @@
 #   https://gitlab.com/fdroid/fdroiddata/-/blob/master/templates/build-react-native.yml
 #   https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.trougnouf.cfait.yml (cargo-ndk)
 #   https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/rs.ruffle.yml (cargo-ndk + binary:)
-AntiFeatures:
-  NonFreeNet:
-    en-US: The optional assistant sends requests to OpenRouter, Groq or Anthropic,
-      which are closed services.
 Categories:
   - Internet
   - Multimedia

@@ -6,7 +6,7 @@
 import type { FeedRule } from 'reelnest-engine';
 import type { Feed } from './feeds';
 import { parseEpisodeKey } from './feedRules.ts';
-import { parseRelease } from './assistant/releaseName.ts';
+import { parseName, parseRelease } from './subtitles/parseName.ts';
 
 export type FollowKind = 'tv' | 'anime';
 
@@ -48,12 +48,15 @@ function slug(words: string[]): string {
  */
 export function followRuleFromResult(name: string, query: string, category: string): FollowTarget | null {
   if (NOT_SERIES.has(category)) return null;
-  const parsed = parseRelease(name);
+  const parsedName = parseName(name);
+  const parsedRelease = parseRelease(name);
   // parseRelease misses "Title - 12" without a group tag; the feed matcher's key reads it.
-  const hasEpisodes = (parsed.episodes?.length ?? 0) > 0 || parseEpisodeKey(name) !== null;
-  if (!hasEpisodes && !parsed.seasonPack && !parsed.completeSeries) return null;
+  const hasEpisodes = parsedName.episode !== undefined || parsedName.absoluteEpisode !== undefined || parseEpisodeKey(name) !== null;
+  const seasonPack = /S\d{1,2}(?:-| ?E? ?S)\d{1,2}|S\d{1,2}-S\d{1,2}/i.test(name);
+  const completeSeries = /(?:^|[^a-z0-9])complete(?:[\s._-]*(?:series|collection))?(?![a-z0-9])/i.test(name);
+  if (!hasEpisodes && !seasonPack && !completeSeries) return null;
 
-  let title = (parsed.title ?? '').replace(/\s+-\s+\d{1,4}(v\d+)?$/i, '').trim();
+  let title = (parsedName.title ?? '').replace(/\s+-\s+\d{1,4}(v\d+)?$/i, '').trim();
   let words = titleWords(title);
   const q = titleWords(query);
   if (q.length > 0 && q.length < words.length && q.every((w) => words.includes(w))) {
@@ -62,8 +65,8 @@ export function followRuleFromResult(name: string, query: string, category: stri
   }
   if (words.length === 0) return null;
 
-  const kind: FollowKind = category === 'anime' || (parsed.season === undefined && hasEpisodes && !parsed.seasonPack) ? 'anime' : 'tv';
-  const include = [...words.slice(0, 8), ...(parsed.resolution ? [`${parsed.resolution}p`] : [])].join(' ');
+  const kind: FollowKind = category === 'anime' || (parsedName.season === undefined && hasEpisodes && !seasonPack) ? 'anime' : 'tv';
+  const include = [...words.slice(0, 8), ...(parsedRelease.resolution ? [parsedRelease.resolution] : [])].join(' ');
   return {
     kind,
     title,

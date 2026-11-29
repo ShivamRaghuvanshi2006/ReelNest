@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, backdropOpacity, motion, radius, sheetDragOffset, shouldDismissSheet, spacing, type } from '../../constants/theme';
 import { useMotion } from './useMotion';
-import { useKeyboardInset } from '../assistant/useKeyboardInset';
+import { useKeyboardInset } from './useKeyboardInset';
 import { useOverlayTracking } from '../../utils/overlayTracker';
 
 export interface SheetProps {

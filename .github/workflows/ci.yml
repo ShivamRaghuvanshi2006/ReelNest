@@ -49,7 +49,7 @@ jobs:
         run: cargo clippy --manifest-path native/reelnest-core/Cargo.toml --no-default-features -- -D warnings
 
   js:
-    name: JS checks (typecheck, tests, assistant eval)
+    name: JS checks (typecheck and tests)
     runs-on: ubuntu-latest
     # Runs in parallel with the APK build (which takes far longer); a failure here still fails the run.
     steps:
@@ -72,12 +72,6 @@ jobs:
       - name: Unit and contract tests
         run: npm test
 
-      - name: Assistant tests
-        run: npm run test:assistant
-
-      - name: Assistant eval (scripted model, no key)
-        # run.js exits 1 when any check fails or a scenario errors.
-        run: node scripts/eval-assistant/run.js --fake
 
   # On a push to main: if this merge commit has exactly the tree of the pull request it came from, and that
   # pull request's CI (base main) passed, take its APKs instead of building them again. Otherwise build.

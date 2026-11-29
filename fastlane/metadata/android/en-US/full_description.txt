@@ -46,9 +46,6 @@ ReelNest downloads torrents, ordinary links and the videos and files on a web pa
 <li>Search your settings from the top of Settings. After an update, a short sheet shows the main new feature.</li>
 </ul>
 
-<b>Optional assistant</b>
-An assistant tab can search and explain problems in plain words. It always asks before it adds or changes anything. It is off until you add your own API key for an outside AI service (OpenRouter by default), and your messages go to that service only when you use it. Turn it off and the tab disappears.
-
 <b>Network use</b>
 ReelNest talks only to the sources you search, the subtitle sources you turn on, the sites you open and the block-list addresses in Settings. It has no analytics, no ads and no account.
 

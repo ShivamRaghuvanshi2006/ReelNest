@@ -24,7 +24,6 @@
 - [Disclaimer](#disclaimer)
 - [FAQ](#faq)
 - [License](#license)
-- [Star History](#star-history)
 
 ## Intro
 
@@ -103,11 +102,6 @@ You can also run `apksigner verify --print-certs` on an APK (apksigner comes wit
 ### RSS feeds with auto-download
 - Follow a show or add any RSS feed, and new episodes download by your rules.
 
-### Assistant (optional)
-- Ask in plain words, like "why is this stuck?" or "what's eating my storage?".
-- It shows what it wants to do and waits for you to confirm.
-- Runs on your own [OpenRouter](https://openrouter.ai) key. Turn it off and the tab disappears.
-
 ### You stay in control
 - Wi-Fi only, VPN only or charging only, and a pause when the battery runs low.
 - Transfers says why a download is held, with a button to change that setting.
@@ -175,7 +169,7 @@ Much of ReelNest's code is written by AI agents from specs. Every change is revi
 
 ## Disclaimer
 
-ReelNest **does not host, store or distribute any content**. Search sends your query to public indexes run by third parties, and the browser talks only to the sites you open and the block-list addresses in Settings. The assistant sends your messages to OpenRouter only when you use it.
+ReelNest **does not host, store or distribute any content**. Search sends your query to public indexes run by third parties, and the browser talks only to the sites you open and the block-list addresses in Settings.
 
 What you download, and following the law where you live, is up to you.
 
@@ -218,13 +212,3 @@ Android 7.0 and later.
 ReelNest is free software under the [GNU General Public License v3.0](LICENSE). You can use, study, change and share it. If you distribute a changed version, its source must stay available under the same licence.
 
 It includes a modified copy of [librqbit](https://github.com/ikatson/rqbit) by Igor Katson, under the [Apache License 2.0](native/reelnest-core/vendor/librqbit/LICENSE). The changes are listed in [`REELNEST_PATCH.md`](native/reelnest-core/vendor/librqbit/REELNEST_PATCH.md).
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=ShivamRaghuvanshi2006%2FReelNest&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=ShivamRaghuvanshi2006/ReelNest&type=date&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=ShivamRaghuvanshi2006/ReelNest&type=date&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=ShivamRaghuvanshi2006/ReelNest&type=date&legend=bottom-right" />
- </picture>
-</a>

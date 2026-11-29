@@ -514,7 +514,6 @@ contract('C-W3-1', 'P1', 'Wave 3 JS side: file priority, reannounce, free space,
 });
 
 // expo-router throws "Cannot use `href` and `tabBarButton` together" (TabsClient processScreens),
-// so a hidden tab (Assistant off, the default) must not carry the custom button or the app crashes at launch.
 contract('C-NAV-1', 'P0', 'A hidden tab sets href:null without tabBarButton', () => {
   const layout = code('app/(tabs)/_layout.tsx');
   assert(/\{\s*href:\s*null,\s*title\s*\}/.test(layout), 'the hidden branch is exactly { href: null, title }');
@@ -522,7 +521,6 @@ contract('C-NAV-1', 'P0', 'A hidden tab sets href:null without tabBarButton', ()
   assert(!objs.some((o) => /href\s*:/.test(o) && /tabBarButton\s*:/.test(o)), 'no options object sets both href and tabBarButton');
 });
 
-// The assistant's logic stays pure and testable in node: only the tool runner may reach the engine or React Native.
 contract('C-PORT-1', 'P1', 'A busy listening port falls back to a free port with a warning (issue #76, NATIVE_CONTRACT 9)', () => {
   const src = code('native/reelnest-core/src/engine.rs');
   const doc = read('docs/NATIVE_CONTRACT.md');
@@ -543,15 +541,6 @@ contract('C-PORT-1', 'P1', 'A busy listening port falls back to a free port with
   assert(/fun shutdownEngineLocked\(\)[\s\S]{0,120}startWarning\s*=\s*null/.test(host), 'shutdown clears the kept warning');
 });
 
-contract('C-ASSIST-8', 'P1', 'Assistant modules import neither react-native nor the engine (toolRunner.ts excepted)', () => {
-  const files = walk('utils/assistant', ['.ts', '.tsx']).filter((f) => path.basename(f) !== 'toolRunner.ts');
-  if (files.length === 0) return skip('no assistant modules yet');
-  for (const f of files) {
-    const src = code(f);
-    const bad = /from\s+['"](react-native|react|reelnest-engine|expo-[\w-]+)['"]|require\(\s*['"](react-native|reelnest-engine)['"]/.exec(src);
-    assert(!bad, `${f} is pure (found import of ${bad ? bad[1] || bad[2] : ''})`);
-  }
-});
 
 // ---------- runner ----------
 

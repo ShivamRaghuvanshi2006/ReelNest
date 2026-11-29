@@ -24,10 +24,7 @@ Recipe: `distribution/fdroid/com.reelnest.yml` (copy to `fdroiddata/metadata/com
    but cannot compute 194. Either add the new entries by hand per release (acceptable for a beta) or give the
    updater a plain file: commit `distribution/fdroid/versions.txt` and use `UpdateCheckData`. Do not drop the ABI digit
    without a plan: Android refuses an upgrade to a lower versionCode (see comment in `withAbiSplits.js`).
-4. **Non-free network services need `AntiFeatures: NonFreeNet`.** The assistant calls `openrouter.ai`, `console.groq.com`
-   and `platform.claude.com` (grep of `utils/`, `context/`, `app/`, `modules/reelnest-engine/src`). The recipe already
-   declares it. If the assistant is off by default and needs a user key, say so in the store description so reviewers
-   do not read it as tracking. The search tab queries third-party torrent index sites (1337x, nyaa.si, thepiratebay.org and
+   The search tab queries third-party torrent index sites (1337x, nyaa.si, thepiratebay.org and
    others). Reviewers may ask about the app's description of content; it is not an anti-feature by itself.
 5. **Release signing must stay out of the recipe path.** `plugins/withReleaseSigning.js` is already safe: it does nothing
    without `REELNEST_KEYSTORE_PATH`. But Expo's template signs `release` with the debug key, so the recipe deletes every

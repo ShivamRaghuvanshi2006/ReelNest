@@ -891,27 +891,6 @@
       }
     },
     {
-      "id": "ai",
-      "group": "Control",
-      "label": "Optional AI assistant",
-      "help": "A chat helper that can search and suggest downloads. It asks before it changes anything, and it works with free models.",
-      "values": {
-        "reelnest": "Yes",
-        "libretorrent": "No",
-        "biglybt": "No",
-        "seal": "No",
-        "ytdlnis": "No",
-        "newpipe": "No",
-        "flud": "No",
-        "1dm": "No",
-        "adm": "No",
-        "fdm": "No"
-      },
-      "notes": {
-        "reelnest": "Optional. It runs on your own OpenRouter key, works with free models and can be turned off."
-      }
-    },
-    {
       "id": "themes",
       "group": "Control",
       "label": "Dark and light themes",
@@ -1207,7 +1186,7 @@
         "heading": "Compared with download managers",
         "body": [
           "1DM+, Advanced Download Manager (ADM) and Free Download Manager (FDM) handle links and torrents, with browsers, scheduling and speed controls. 1DM+ is listed as ad free. ADM's Play listing says it contains ads and in-app purchases. FDM is a download manager and, according to its developer, not a full web browser.",
-          "All three are closed source. ReelNest is open source, and it adds an ad-free browser that saves streams and an optional assistant. ADM and 1DM+ also list real-time speed changes, and FDM lists traffic controls, so compare the speed options if that matters to you."
+          "All three are closed source. ReelNest is open source, and it adds an ad-free browser that saves streams. ADM and 1DM+ also list real-time speed changes, and FDM lists traffic controls, so compare the speed options if that matters to you."
         ]
       },
       {
@@ -1221,7 +1200,7 @@
       {
         "heading": "Privacy and ads",
         "body": [
-          "ReelNest has no ads SDK and no analytics. Its browser blocks ads and trackers with a built-in list of over 42,000 domains that you can update in Settings. It contacts only the sites you open, the sources you search, the block-list addresses and OpenRouter when you use the assistant.",
+          "ReelNest has no ads SDK and no analytics. Its browser blocks ads and trackers with a built-in list of over 42,000 domains that you can update in Settings. It contacts only the sites you open, the sources you search and the block-list addresses.",
           "BiglyBT says it is ad-free, and 1DM+ says it is ad free. Flud and ADM say on their Play pages that they contain ads. The other apps show no ads label on their F-Droid or Play listings. On data, F-Droid flags BiglyBT for tracking, and the Play pages of Flud, 1DM+ and ADM declare some data collection or sharing."
         ]
       },
