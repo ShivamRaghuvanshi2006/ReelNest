@@ -198,7 +198,13 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   const ok = (name, cond) => {
     if (!cond) { console.error(`  FAIL ${name}`); process.exitCode = 1; } else console.log(`  ok   ${name}`);
   };
-  const fnBody = (src, sig) => { const i = src.indexOf(sig); return i < 0 ? '' : src.slice(i, src.indexOf('\n    }\n', i)); };
+  const fnBody = (src, sig) => {
+    const i = src.indexOf(sig);
+    if (i < 0) return '';
+    const rest = src.slice(i);
+    const end = /\r?\n    }\r?\n/.exec(rest);
+    return end ? rest.slice(0, end.index) : '';
+  };
 
   const head = fnBody(host, 'fun headlessStart(');
   ok('headlessStart runs its body under synchronized(lifecycleLock)', /synchronized\(lifecycleLock\)\s*\{\s*headlessStartLocked\(/.test(head));
@@ -217,7 +223,11 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
     return cmp > 0 && cmp < locked.indexOf('startEngine(') && cmp < locked.indexOf('putInt(KEY_KILLS');
   })());
   ok('a stale headless start stops the service only while the engine is not running', /shutdownEpoch\.get\(\) != epochAtCall\)\s*\{[^}]*if \(!initialized\) stopService\(\)\s*return/.test(locked));
-  ok('shutdownEngineLocked raises the epoch first', /private fun shutdownEngineLocked\(\)[^{]*\{\s*shutdownEpoch\.incrementAndGet\(\)/.test(host));
+  ok('shutdownEngineLocked raises the epoch before clearing engine state', (() => {
+    const shutdown = fnBody(host, 'private fun shutdownEngineLocked(');
+    const epoch = shutdown.indexOf('shutdownEpoch.incrementAndGet()');
+    return epoch > 0 && epoch < shutdown.indexOf('initialized = false') && epoch < shutdown.indexOf('nativeShutdown');
+  })());
   ok('callers of headlessStart stay non-user paths (service restart, scheduleResume)',
     fs.readFileSync(path.join(dir, 'service/ReelNestTorrentService.kt'), 'utf8').includes('EngineHost.headlessStart(') && /fun scheduleResume\(\)[\s\S]*?headlessStart\(countKill = false\)/.test(host));
 
